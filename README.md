@@ -68,8 +68,14 @@ ares-install --device tv dist/com.mediahub.webos_0.1.0_all.ipk
 ares-launch  --device tv com.mediahub.webos
 ```
 
-Or download the `.ipk` from the **Actions** tab of this repository (the `ipk` artifact of the
-latest successful run).
+Or download the `.ipk` straight from the rolling **Latest build** release — a plain package, no
+zip and no GitHub sign-in:
+
+<https://github.com/allyourlulz-ops/mediahub-webos-tv/releases/download/build-latest/mediahub-webos.ipk>
+
+CI replaces that asset on every push to `main`, so the link always gives the newest build and the
+filename never changes. Each commit's package is also attached to its run as the `ipk` artifact
+(`ipk.zip`), if you want the file exactly as that commit produced it.
 
 Installing needs the TV in **Developer Mode** (Developer Mode app, LG developer account;
 the session expires and must be renewed), or another sideload route such as a rooted set or

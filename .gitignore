@@ -1,6 +1,7 @@
 # ares-package output
 stage/
 dist/
+release/
 *.ipk
 
 # local tools

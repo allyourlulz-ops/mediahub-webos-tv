@@ -1,5 +1,9 @@
 name: build
 
+# Creating the rolling release needs to write to the repository. Nothing else here does.
+permissions:
+  contents: write
+
 on:
   push:
     branches: [main]
@@ -81,6 +85,34 @@ jobs:
           name: ipk
           path: dist/*.ipk
           if-no-files-found: error
+
+      # A release asset downloads with no sign-in and no unzipping, unlike a run
+      # artifact. The asset keeps a fixed name so its URL never changes when the
+      # version in appinfo.json does; the package identity lives inside the ipk,
+      # so ares-install accepts the renamed file.
+      - name: Publish the ipk on the rolling "Latest build" release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p release
+          cp dist/*.ipk release/mediahub-webos.ipk
+          ls -l release
+
+          TAG=build-latest
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "Latest build" \
+              --target "$GITHUB_SHA" \
+              --notes "The packaged webOS app, rebuilt by CI on every push to main and replaced in place, so this link always gives the newest package.
+
+          **Not tested on a TV.** The workflow proves the package builds and the JavaScript parses, and nothing more. Installing needs LG Developer Mode (its session expires) or another sideload route. Open the Probe screen first: it reports what your set decodes and what its remote sends.
+
+          The app ships no movies, series, channels or streams. It connects the user's own authorised sources only."
+          fi
+          gh release upload "$TAG" release/mediahub-webos.ipk --clobber
+          echo "Download: https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/mediahub-webos.ipk"
 
       - name: Note what this build proves
         run: |
