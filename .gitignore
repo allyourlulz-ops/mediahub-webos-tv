@@ -1,0 +1,8 @@
+# ares-package output
+stage/
+dist/
+*.ipk
+
+# local tools
+node_modules/
+.DS_Store

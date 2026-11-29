@@ -1,0 +1,24 @@
+/* Inter — SIL Open Font License 1.1, Rasmus Andersson.
+   Bundled so the UI can use the same typeface as ARVIO without a network.
+   Latin subset only (21 KB per weight); the licence travels in fonts/OFL.txt. */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  src: url("../fonts/Inter-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  src: url("../fonts/Inter-SemiBold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 800;
+  src: url("../fonts/Inter-ExtraBold.woff2") format("woff2");
+}

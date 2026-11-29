@@ -1,0 +1,88 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: Syntax and ES2015 guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Parse every script
+        run: |
+          set -e
+          for file in $(find js -name '*.js' | sort); do
+            node --check "$file"
+            echo "parsed $file"
+          done
+
+      - name: Refuse syntax Chromium 53 cannot run
+        run: node scripts/check-es2015.js
+
+      - name: Validate appinfo.json
+        run: |
+          node -e "
+            const info = require('./appinfo.json');
+            const required = ['id','version','vendor','type','main','title','icon','largeIcon','resolution'];
+            const missing = required.filter((key) => !info[key]);
+            if (missing.length) { console.error('appinfo.json missing: ' + missing.join(', ')); process.exit(1); }
+            if (info.resolution !== '1920x1080') { console.error('resolution must be 1920x1080'); process.exit(1); }
+            if (!require('fs').existsSync(info.main)) { console.error('main file missing: ' + info.main); process.exit(1); }
+            console.log('appinfo.json ok: ' + info.id + ' ' + info.version);
+          "
+
+  package:
+    name: Package the ipk
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install ares-cli and image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          npm install -g @webosose/ares-cli@2.4.0
+          ares-package --version
+
+      - name: Stage the app and rasterise the icons
+        run: |
+          set -e
+          rm -rf stage dist
+          mkdir -p stage
+          cp -r index.html appinfo.json css fonts js stage/
+          rsvg-convert -w 80  -h 80  icons/icon.svg      -o stage/icon.png
+          rsvg-convert -w 130 -h 130 icons/largeIcon.svg  -o stage/largeIcon.png
+          file stage/icon.png stage/largeIcon.png
+          find stage -type f | sort
+
+      - name: Package with ares-package
+        run: |
+          set -e
+          ares-package stage -o dist
+          ls -l dist
+
+      - name: Upload the ipk
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipk
+          path: dist/*.ipk
+          if-no-files-found: error
+
+      - name: Note what this build proves
+        run: |
+          echo "This artifact builds and parses. It has not been installed on a TV."
+          echo "Install with: ares-install --device <name> dist/*.ipk (Developer Mode required)."

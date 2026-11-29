@@ -1,0 +1,16 @@
+{
+  "id": "com.mediahub.webos",
+  "version": "0.1.0",
+  "vendor": "Media Hub",
+  "type": "web",
+  "main": "index.html",
+  "title": "Media Hub",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "resolution": "1920x1080",
+  "bgColor": "#0b0d10",
+  "iconColor": "#0b0d10",
+  "supportedOrientations": [
+    "landscape"
+  ]
+}
