@@ -53,6 +53,21 @@ not prove the app runs on a set, that HLS/HEVC/Dolby Vision decode, or that a gi
 answers. The probe screen exists to settle exactly that: install it, open **Probe**, and the
 report says what this particular TV decodes and what the remote sends.
 
+## Screenshots
+
+Rendered from this repository's own code by headless Chromium at 1920x1080 — the `screenshots`
+workflow runs `tools/screenshots.js` and commits the result here — with no TV and no sources
+connected, so these are the real first-run screens and not mock-ups. On the set the glass is
+flatter than this: Chromium 53 has no `backdrop-filter` and no refraction. Only Probe reports what
+a particular TV actually decodes.
+
+|  |  |
+| --- | --- |
+| <img src="docs/screenshots/probe.png" width="520" alt="Probe screen"> | <img src="docs/screenshots/settings.png" width="520" alt="Settings screen"> |
+| **Probe** — remote codes, decoder and MSE report | **Settings** — accent, card shape, font, sources |
+| <img src="docs/screenshots/home.png" width="520" alt="Home screen"> | <img src="docs/screenshots/source-picker.png" width="520" alt="Add a source"> |
+| **Home** — before any source is added | **Add a source** — Jellyfin, Plex, Xtream, M3U, add-on |
+
 ## Install
 
 Local build:
@@ -130,6 +145,8 @@ js/screens/*.js           probe, home, source form, browse, live, guide, discove
 js/app.js                 rail navigation, routes, back stack
 icons/*.svg               sources; CI rasterises to icon.png (80) and largeIcon.png (130)
 relay/worker.js           optional CORS relay the user hosts
+tools/screenshots.js      headless render of the screens; the screenshots workflow commits them
+docs/screenshots/*.png    those renders, shown above
 ```
 
 ## Look

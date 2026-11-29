@@ -1,0 +1,74 @@
+name: screenshots
+
+# Renders the app's screens with headless Chromium and commits them to
+# docs/screenshots, where the README shows them. Separate from the build
+# workflow so a slow browser install never holds up the .ipk.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/screenshots/**'
+  workflow_dispatch:
+
+concurrency:
+  group: screenshots
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    name: Render the screens
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install Playwright and its Chromium
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Serve the app over http
+        run: |
+          python3 -m http.server 8099 --bind 127.0.0.1 > /tmp/http.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:8099/index.html > /dev/null; then
+              echo "serving on 8099"
+              exit 0
+            fi
+            sleep 0.5
+          done
+          echo "server did not come up"
+          cat /tmp/http.log
+          exit 1
+
+      - name: Shoot the screens
+        run: node tools/screenshots.js
+
+      - name: Upload them from this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: docs/screenshots/*.png
+          if-no-files-found: error
+
+      # The README shows the pictures straight from the repository, so they have
+      # to live in it. A push made with the job's token starts no new run, so
+      # this cannot loop.
+      - name: Commit them back
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          if git diff --cached --quiet; then
+            echo "screenshots unchanged"
+            exit 0
+          fi
+          git commit -m "Update screenshots"
+          git push origin HEAD:main
