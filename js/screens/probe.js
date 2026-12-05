@@ -145,6 +145,11 @@
     MH.ui.setTitle('Probe');
     MH.ui.status('Press every key on the remote');
 
+    /* Without this head the panels started at the very top, under the floating
+       navigation, which hid the engine title. Every other screen opens with one. */
+    view.appendChild(MH.ui.head('Probe',
+      'Press every key on the remote. This is what this set sends and what it decodes.'));
+
     var top = util.el('div', 'probe-top');
 
     var pad = util.el('div', 'keypad-display');
