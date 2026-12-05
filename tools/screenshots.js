@@ -27,6 +27,7 @@ const SHOTS = [
   { file: 'source-picker.png', go: () => MH.app.go('source') },
   { file: 'source-form.png', go: () => MH.app.go('source', { kind: 'jellyfin' }) },
   { file: 'settings.png', go: () => MH.app.goRoot('settings') },
+  { file: 'search.png', go: () => MH.app.goRoot('search') },
   { file: 'probe.png', go: () => MH.app.goRoot('probe') }
 ];
 

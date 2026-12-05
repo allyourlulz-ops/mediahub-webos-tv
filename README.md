@@ -67,6 +67,8 @@ a particular TV actually decodes.
 | **Probe** — remote codes, decoder and MSE report | **Settings** — accent, card shape, font, sources |
 | <img src="docs/screenshots/home.png" width="520" alt="Home screen"> | <img src="docs/screenshots/source-picker.png" width="520" alt="Add a source"> |
 | **Home** — before any source is added | **Add a source** — Jellyfin, Plex, Xtream, M3U, add-on |
+| <img src="docs/screenshots/source-form.png" width="520" alt="New Jellyfin source"> | <img src="docs/screenshots/search.png" width="520" alt="Search screen"> |
+| **New source** — the form is built from the module's fields | **Search** — your own sources first, then TMDB |
 
 ## Install
 
